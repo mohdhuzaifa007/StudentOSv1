@@ -2,7 +2,7 @@
 
 **A semester planner for students balancing more than one degree.**
 
-[Run locally](#run-locally) · [Try the simulator](#try-the-simulator) · [Architecture](docs/architecture.md) · [Tests](tests/)
+[**Open StudentOS**](https://studentosv1.vercel.app/) · [Run locally](#run-locally) · [Try the simulator](#try-the-simulator) · [Architecture](docs/architecture.md) · [Tests](tests/)
 
 I started StudentOS while juggling two degrees. An exam for one programme could mean missing a class for the other. I wanted to know what that would do to my attendance before deciding how to plan the week.
 
