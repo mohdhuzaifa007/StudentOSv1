@@ -8,35 +8,27 @@ type Props = {
 };
 
 export default function Personalize({ workspace, name, close, save }: Props) {
-  const label = (value: string, example: string) =>
-    value === example ? "" : value;
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         const input = new FormData(event.currentTarget);
         const read = (key: string) => String(input.get(key) ?? "").trim();
-        save(read("name") || "Student", {
+        save(read("name"), {
           ...workspace,
-          title: read("title") || "My degree",
+          title: read("title") || "My workspace",
           org: read("org"),
-          term: read("term") || "Semester 1",
-          ...(workspace.exampleGrades
-            ? { points: 0, credits: 0, exampleGrades: false }
-            : {}),
+          term: read("term"),
         });
       }}
     >
-      <p>
-        Replace the fictional semester with your own. Your entries and any
-        subjects they use will stay in this browser.
-      </p>
+      <p>These details and your study records stay in this browser.</p>
       <div className="fields">
         <label>
           Display name
           <input
             name="name"
-            defaultValue={label(name, "Ari")}
+            defaultValue={name}
             maxLength={50}
             placeholder="Student"
           />
@@ -45,7 +37,9 @@ export default function Personalize({ workspace, name, close, save }: Props) {
           Programme
           <input
             name="title"
-            defaultValue={label(workspace.title, "Liberal Arts")}
+            defaultValue={
+              workspace.title === "My workspace" ? "" : workspace.title
+            }
             maxLength={80}
             placeholder="My degree"
           />
@@ -54,7 +48,7 @@ export default function Personalize({ workspace, name, close, save }: Props) {
           Institution (optional)
           <input
             name="org"
-            defaultValue={label(workspace.org, "Westbridge")}
+            defaultValue={workspace.org}
             maxLength={100}
             placeholder="University or school"
           />
@@ -63,7 +57,7 @@ export default function Personalize({ workspace, name, close, save }: Props) {
           Current term
           <input
             name="term"
-            defaultValue={label(workspace.term, "Semester VI")}
+            defaultValue={workspace.term}
             maxLength={50}
             placeholder="Semester 1"
           />
@@ -71,10 +65,10 @@ export default function Personalize({ workspace, name, close, save }: Props) {
       </div>
       <div className="actions">
         <button type="button" className="btn" onClick={close}>
-          Keep sample
+          Cancel
         </button>
         <button type="submit" className="primary">
-          Clear examples
+          Save
         </button>
       </div>
     </form>

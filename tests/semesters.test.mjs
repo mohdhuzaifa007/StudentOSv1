@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demo } from "../src/utils/model.ts";
+import { demo } from "./legacy.ts";
 import {
   rollover,
   allKinds,

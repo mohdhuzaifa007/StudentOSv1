@@ -10,10 +10,10 @@ I started StudentOS while juggling two degrees. An exam for one programme could 
 
 ## Try the simulator
 
-The browser edition opens with a fictional semester so you can explore without signing up.
+New visitors start with an empty planner. The screenshots illustrate a fictional semester. To try an attendance projection, use the following example.
 
-1. Open **Simulator → Attendance** and find **Existentialism**.
-2. The sample student attended 18 of 25 classes. Enter **3** under **Classes to attend**. The projection moves from **72%** to **75%**.
+1. Add a subject under **Subjects** with 18 classes attended out of 25.
+2. Open **Simulator → Attendance** and enter **3** under **Classes to attend**. The projection moves from **72%** to **75%**.
 3. Return to **Attendance**. The original record still shows **72%**.
 
 Use **Simulator → Target** to work backwards from a target CGPA. Grades are credit-weighted, and an improvement attempt can replace an earlier grade.
@@ -58,7 +58,7 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). To work in VS Code, open the folde
 
 ## Make it yours
 
-Choose **Sample data** on desktop or **Sample** on mobile. Enter your details and select **Clear examples**. Any subjects referenced by your own work are preserved.
+Choose **Set up semester** on desktop or **Set up** on mobile to personalise your workspace. You can also add your first task or subject directly. No account is required.
 
 **Data stays in this browser.** This public edition has no cloud account or shared student database. Export a JSON backup from Settings before clearing browser storage or changing devices. Save attached files separately. Reminder checks run while the page is open. Grade projections are estimates and can differ from institutional rules.
 

@@ -4,7 +4,9 @@ import "./styles/app.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 if (location.protocol === "https:" && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {
-    console.warn("Offline access is unavailable.");
-  });
+  navigator.serviceWorker
+    .register("/sw.js", { updateViaCache: "none" })
+    .catch(() => {
+      console.warn("Offline access is unavailable.");
+    });
 }

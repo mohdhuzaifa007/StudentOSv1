@@ -1,5 +1,4 @@
 import Personalize from "./features/Personalize";
-import { retireExamples } from "./utils/examples";
 import { exportCalendar } from "./services/calendar";
 import Simulator from "./features/Simulator";
 import {
@@ -286,7 +285,11 @@ export default function App() {
       (t) => t.date === current || (!t.done && t.date && t.date < current),
     )
     .sort((a, b) => Number(a.done) - Number(b.done));
-  const sample = all.some((r) => r.sample);
+  const needsSetup =
+    !prefs.name &&
+    !data.main.term &&
+    !data.main.org &&
+    data.main.title === "My workspace";
   const layoutKey = (small ? "mobile" : "desktop") + (combined ? "All" : "");
   const layout: ReturnType<typeof defaultLayout> =
     w[layoutKey] || defaultLayout();
@@ -408,7 +411,7 @@ export default function App() {
     let x = data[markKey(r.id, d)];
     return x && !x.deleted ? x.state : "";
   }
-  function resetSample() {
+  function showSetup() {
     popup("Set up your semester");
   }
   function move(a: string, b: string) {
@@ -667,8 +670,8 @@ export default function App() {
         })
       : empty(
           "No classes or exams scheduled.",
-          () => edit("Class"),
-          "Add class",
+          () => edit(subjects.length ? "Class" : "Subject"),
+          subjects.length ? "Add class" : "Add subject",
         );
   }
   function taskList(rows: Item[]) {
@@ -916,6 +919,8 @@ export default function App() {
                   </strong>{" "}
                   on your agenda today.
                 </>
+              ) : needsSetup && all.length === 2 ? (
+                "Add a subject or task to get started."
               ) : (
                 "Your agenda is clear for today."
               )}
@@ -1514,7 +1519,7 @@ export default function App() {
           <>
             <div className="row">
               <div className="grow">
-                <b>{prefs.name}</b>
+                <b>{prefs.name || "Profile"}</b>
                 <small>
                   Your records stay in this browser. Export a backup before
                   clearing site data.
@@ -1522,10 +1527,10 @@ export default function App() {
               </div>
               {btn("Profile", () => popup("Edit", prefs), <PenLine />)}
             </div>
-            {sample && (
+            {needsSetup && (
               <div className="row">
-                <span className="grow">Example data is visible</span>
-                {btn("Clear examples", resetSample)}
+                <span className="grow">Name your workspace</span>
+                {btn("Set up semester", showSetup)}
               </div>
             )}
           </>,
@@ -2366,7 +2371,7 @@ export default function App() {
             workspace={data.main}
             close={close}
             save={(name, workspace) => {
-              change(...retireExamples(all), { ...prefs, name }, workspace);
+              change({ ...prefs, name }, workspace);
               setSpace("main");
               go("Today");
               tell("Your semester is ready");
@@ -2576,7 +2581,8 @@ export default function App() {
             <small>
               {combined
                 ? work.length + " workspaces"
-                : [w.org, w.term].filter(Boolean).join(" · ") || "Workspace"}
+                : [w.org, w.term].filter(Boolean).join(" · ") ||
+                  "Workspace settings"}
             </small>
           </div>
           <ChevronsUpDown size={16} />
@@ -2591,8 +2597,8 @@ export default function App() {
           {features.slice(6).filter(enabled).map(navBtn)}
         </nav>
         <div className="foot">
-          {sample &&
-            btn("Sample data", resetSample, <Sparkles size={16} />, "sample")}
+          {needsSetup &&
+            btn("Set up semester", showSetup, <Sparkles size={16} />, "setup")}
           {navBtn("Settings")}
           <button className="account" onClick={() => go("Settings")}>
             <span className="avatar">
@@ -2601,10 +2607,10 @@ export default function App() {
                 .map((n: string) => n[0])
                 .join("")
                 .toUpperCase()
-                .slice(0, 2)}
+                .slice(0, 2) || <UserRound size={17} />}
             </span>
             <div className="grow">
-              <b>{prefs.name}</b>
+              <b>{prefs.name || "Profile"}</b>
               <small>
                 <UserRound size={14} />
                 {status}
@@ -2630,9 +2636,9 @@ export default function App() {
           </IconBtn>
           <span className="separator" />
           <h3>{page}</h3>
-          {sample && (
-            <button className="mobileSample" onClick={resetSample}>
-              Sample
+          {needsSetup && page === "Today" && (
+            <button className="mobileSetup" onClick={showSetup}>
+              Set up
             </button>
           )}
           <span className="grow" />

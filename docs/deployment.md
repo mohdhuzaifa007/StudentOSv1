@@ -12,4 +12,4 @@ Import the existing StudentOSv1 GitHub repository into Vercel. Choose the reposi
 
 Only the static build is needed. Keep personal exports, local configuration and credentials out of commits. Use the same production hostname for routine use because browser storage is scoped to the origin.
 
-After deployment, open the production URL in a fresh browser profile and verify the sample dashboard, attendance projection and local task persistence. To check offline support, close the tab after the first complete online load, reopen it and reload offline.
+After deployment, open the production URL in a fresh browser profile and verify that the dashboard is empty. Save a task, reload, and check that it appears only in the browser profile where it was created. To check offline support, close the tab after the first complete online load, reopen it and reload offline.

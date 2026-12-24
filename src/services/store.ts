@@ -1,5 +1,6 @@
+import { withoutLegacyExamples } from "../utils/examples";
 import { useState, useRef, useEffect } from "react";
-import { Item, Data, demo, merge } from "../utils/model";
+import { Item, Data, emptyWorkspace, merge } from "../utils/model";
 
 const key = "studentos.web.v1";
 export async function saveFile(file: Blob, name: string) {
@@ -38,10 +39,8 @@ export async function asset(
     };
   });
 }
-function read(): Data {
-  if (!localStorage.getItem(key))
-    localStorage.setItem(key, JSON.stringify(demo()));
-  return JSON.parse(localStorage.getItem(key)!);
+function read(raw = localStorage.getItem(key)): Data {
+  return raw ? withoutLegacyExamples(JSON.parse(raw)) : emptyWorkspace();
 }
 export function useRecords() {
   const [data, set] = useState(read),
@@ -51,7 +50,7 @@ export function useRecords() {
       if (e.key === key && e.newValue) {
         current.current = merge(
           current.current,
-          Object.values(JSON.parse(e.newValue)),
+          Object.values(read(e.newValue)),
         );
         set(current.current);
       }

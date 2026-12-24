@@ -3,7 +3,21 @@ const prefix = "studentos-web-";
 const version = prefix + "BUILD_ID";
 const assets = ASSET_LIST;
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(version).then((cache) => cache.addAll(assets)));
+  event.waitUntil(
+    caches
+      .open(version)
+      .then((cache) =>
+        cache.addAll(
+          assets.map(
+            (file) =>
+              new Request(new URL(file, self.registration.scope), {
+                cache: "reload",
+              }),
+          ),
+        ),
+      )
+      .then(() => self.skipWaiting()),
+  );
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(

@@ -2,7 +2,7 @@
 
 ## First visit
 
-The [entry point](../src/main.tsx) mounts React. The [record store](../src/services/store.ts) reads the saved workspace or generates a fictional semester on first use. No user account or API key is needed.
+The [entry point](../src/main.tsx) mounts React. The [record store](../src/services/store.ts) reads the saved workspace or starts with an empty workspace in memory. The first edit saves it in this browser. Earlier installations hide the original examples while preserving edited records and their dependencies. No user account or API key is needed.
 
 ## Records and files
 
