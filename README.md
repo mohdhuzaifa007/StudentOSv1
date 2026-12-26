@@ -60,6 +60,8 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). To work in VS Code, open the folde
 
 Choose **Set up semester** on desktop or **Set up** on mobile to personalise your workspace. You can also add your first task or subject directly. No account is required.
 
+On **Today**, select the photo icon in the greeting banner. Choose a photo, adjust its position and select **Save**. Use **Restore default** and **Save** to bring back the moon landscape. The wallpaper stays in this browser and is excluded from JSON backups.
+
 **Data stays in this browser.** This public edition has no cloud account or shared student database. Export a JSON backup from Settings before clearing browser storage or changing devices. Save attached files separately. Reminder checks run while the page is open. Grade projections are estimates and can differ from institutional rules.
 
 ## Inside the repository

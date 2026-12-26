@@ -512,9 +512,9 @@ kbd {
 }
 .dashTitle {
   position: absolute;
-  right: calc(clamp(20px, 3vw, 56px) + 18px);
-  top: 45px;
-  z-index: 1;
+  right: 16px;
+  top: 16px;
+  z-index: 2;
 }
 .dashTitle h2 {
   display: none;
@@ -1173,9 +1173,6 @@ select {
   .body {
     padding-inline: 20px;
   }
-  .dashTitle {
-    right: 34px;
-  }
   .cardhead .link {
     font-size: 0.78rem;
   }
@@ -1292,10 +1289,6 @@ select {
   }
   .heroText > div {
     font-size: 0.81rem;
-  }
-  .dashTitle {
-    top: 26px;
-    right: 26px;
   }
   .editBtn {
     padding: 7px;
@@ -2108,5 +2101,148 @@ select {
   .cardhead:has(+ .attendanceEntry) .line {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* The dashboard can use a personal photo. Keep the welcome screen on the default landscape. */
+.dashboardBanner .dashTitle {
+  gap: 8px;
+}
+.dashboardBanner .heroText {
+  position: relative;
+  min-width: 0;
+  z-index: 1;
+}
+.dashboardBanner.hasPhoto {
+  background-image: none;
+}
+.wallpaperPhoto,
+.dashboardBanner.hasPhoto::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.dashboardBanner.hasPhoto::before {
+  content: "";
+  background: linear-gradient(95deg, #091226df, #091226ad 48%, #09122638);
+  z-index: 1;
+}
+.hasPhoto .heroText {
+  text-shadow: 0 1px 4px #0006;
+  max-width: 68%;
+}
+.hasPhoto .heroText > div,
+.hasPhoto .heroText p {
+  color: #f2f5ff;
+}
+.hasPhoto .editBtn {
+  background: #0b1635bc;
+}
+.wallpaperEditor {
+  margin: -8px 0 20px;
+  padding: 16px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.wallpaperTools,
+.wallpaperActions,
+.wallpaperPosition {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wallpaperTools input[hidden] {
+  display: none;
+}
+.wallpaperTools .link {
+  gap: 5px;
+  min-height: 36px;
+  font-size: 0.84rem;
+}
+.wallpaperPosition {
+  flex: 1 1 230px;
+  color: var(--sub);
+  font-size: 0.83rem;
+  margin: 0;
+}
+.wallpaperPosition input[type="range"] {
+  flex: 1 1 92px;
+  padding: 0;
+  border: none;
+  min-width: 84px;
+  min-height: 32px;
+  margin: 0;
+  cursor: pointer;
+}
+.wallpaperActions {
+  margin-left: auto;
+}
+.wallpaperActions button:disabled {
+  cursor: default;
+}
+.wallpaperEditor [role="alert"] {
+  color: var(--text);
+  width: 100%;
+}
+@media (max-width: 1120px) {
+  .dashboardBanner .editBtn {
+    font-size: 0;
+    padding: 0;
+    gap: 0;
+    width: 38px;
+    height: 38px;
+  }
+  .dashboardBanner .dashTitle {
+    top: 10px;
+    right: 10px;
+    gap: 5px;
+  }
+  .dashboardBanner .heroText > div {
+    padding-right: 86px;
+    min-height: 26px;
+  }
+  .dashboardBanner .heroText > div svg {
+    flex-shrink: 0;
+  }
+  .dashboardBanner.hasPhoto::before {
+    background: linear-gradient(98deg, #091226de, #09122696);
+  }
+  .hasPhoto .heroText {
+    max-width: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .wallpaperEditor {
+    padding: 13px;
+    gap: 10px;
+    margin: -4px 0 15px;
+  }
+  .wallpaperTools,
+  .wallpaperActions {
+    width: 100%;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .wallpaperActions {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .wallpaperEditor button {
+    font-size: 0.82rem;
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+  .wallpaperTools .link {
+    padding-inline: 0;
+  }
+  .wallpaperActions small {
+    flex: 1;
+    font-size: 0.76rem;
   }
 }

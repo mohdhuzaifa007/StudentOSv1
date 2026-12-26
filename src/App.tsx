@@ -1,3 +1,4 @@
+import DashboardBanner from "./features/DashboardBanner";
 import Personalize from "./features/Personalize";
 import { exportCalendar } from "./services/calendar";
 import Simulator from "./features/Simulator";
@@ -916,7 +917,16 @@ export default function App() {
       num = due.filter((r) => !r.done).length;
     return (
       <>
-        <section className="hero">
+        <DashboardBanner
+          key={owner}
+          owner={owner}
+          editButton={btn(
+            editing ? "Finish editing" : "Edit dashboard",
+            () => E(!editing),
+            editing ? <Check /> : <SlidersHorizontal />,
+            "editBtn",
+          )}
+        >
           <div className="heroText">
             <div>
               <CalendarDays size={16} />
@@ -958,7 +968,7 @@ export default function App() {
               )}
             </p>
           </div>
-        </section>
+        </DashboardBanner>
         {editing && (
           <div className="toolbar">
             {btn("Manage widgets", () => popup("Widgets"), <LayoutGrid />)}
@@ -2711,18 +2721,7 @@ export default function App() {
           </button>
         </header>
         <div className="body">
-          {page === "Today" ? (
-            <div className="dashTitle">
-              <h2>Overview</h2>
-              <span className="grow" />
-              {btn(
-                editing ? "Finish editing" : "Edit dashboard",
-                () => E(!editing),
-                editing ? <Check /> : <SlidersHorizontal />,
-                "editBtn",
-              )}
-            </div>
-          ) : page === "Insights" ? null : (
+          {page === "Today" || page === "Insights" ? null : (
             <div className="heading">
               <h2>{page === "Simulator" ? "Academic simulator" : page}</h2>
               {creating &&
