@@ -558,7 +558,7 @@ export default function App() {
   if (!owner)
     return (
       <div className="loading">
-        <GraduationCap />
+        <img src="/icon192.png" width={52} height={52} alt="" />
         StudentOS
       </div>
     );
@@ -2596,7 +2596,7 @@ export default function App() {
       )}
       <aside>
         <div className="brand">
-          <img src="/favicon.svg" alt="" />
+          <img src="/icon192.png" alt="" />
           <span>StudentOS</span>
         </div>
         <button

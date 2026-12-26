@@ -9,7 +9,8 @@ const assets = [
   "app.webmanifest",
   "icon192.png",
   "icon512.png",
-  "favicon.svg",
+  "favicon.png",
+  "maskable.png",
   "ridge.svg",
 ];
 copyFileSync("index.html", "dist/index.html");

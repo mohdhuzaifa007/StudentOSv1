@@ -250,8 +250,13 @@ aside {
   font-weight: 650;
 }
 .brand img {
-  width: 33px;
-  height: 33px;
+  width: 36px;
+  height: auto;
+}
+.brand img,
+.loading img {
+  aspect-ratio: 1;
+  border-radius: 23%;
 }
 .workspace,
 .account {
