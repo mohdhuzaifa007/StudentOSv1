@@ -15,7 +15,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import type { Item } from "../utils/model";
-import { uid, nice, clock, days } from "../utils/model";
+import { uid, nice, clock, days, attendanceLabel } from "../utils/model";
 import {
   categories,
   allKinds,
@@ -446,7 +446,7 @@ function WorkspaceReport({
               .map((r) => (
                 <div className="insLine" key={r.id}>
                   {nice(r.date)}
-                  <span>{r.state}</span>
+                  <span>{attendanceLabel(r.state)}</span>
                 </div>
               ))}
           </details>

@@ -84,6 +84,10 @@ import {
   colors,
   diff,
   attendance,
+  attendanceLabel,
+  attendanceSlots,
+  attendanceKey,
+  markKey,
   occurs,
   conflicts,
   widgets,
@@ -163,7 +167,6 @@ const progress = (r: Item) =>
           (100 * r.items.filter((i: any) => i.done).length) / r.items.length,
         )
       : 0;
-const markKey = (id: string, d: string) => "log_" + id + "_" + d;
 const duration = (n: number) =>
   Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 const off = (r: Item) => ({ id: r.id, kind: r.kind, deleted: true });
@@ -395,7 +398,8 @@ export default function App() {
   }
   function mark(r: Item, d: string, state: string) {
     const id = markKey(r.id, d);
-    change({
+    const previous = attendanceKey(r, d, data, classes);
+    const next = {
       id,
       w: r.w,
       kind: "Mark",
@@ -403,12 +407,14 @@ export default function App() {
       sub: r.sub,
       classId: r.id,
       state,
-      deleted: data[id]?.state === state && !data[id].deleted,
+      deleted: data[previous]?.state === state && !data[previous].deleted,
       sample: r.sample,
-    });
+    };
+    if (previous === id) change(next);
+    else change(next, off(data[previous]));
   }
   function logState(r: Item, d: string) {
-    let x = data[markKey(r.id, d)];
+    let x = data[attendanceKey(r, d, data, classes)];
     return x && !x.deleted ? x.state : "";
   }
   function showSetup() {
@@ -658,7 +664,7 @@ export default function App() {
                 </span>
               ) : state ? (
                 <span style={{ color: markColors[state] }} className="tag">
-                  {state}
+                  {attendanceLabel(state)}
                 </span>
               ) : live || upcoming ? (
                 <span className="tag blue">{live ? "Now" : "Up next"}</span>
@@ -762,15 +768,18 @@ export default function App() {
       : empty("No upcoming exams.", () => edit("Exam"), "Add exam");
   }
   function attendanceList(rows: Item[], full = false) {
+    const scheduled = full ? classes(date) : [];
     return rows.length
       ? rows.map((s) => {
           const a = actual(s);
-          return (
+          const summary = (
             <button
               className="row attend"
               key={s.id}
               onClick={() =>
-                full ? edit("Subject", s) : go("Attendance", "All", s.id)
+                page === "Attendance"
+                  ? D(detail === s.id ? "" : s.id)
+                  : go("Attendance", "All", s.id)
               }
             >
               <div className="grow">
@@ -790,6 +799,29 @@ export default function App() {
                 {a.total ? +a.pct.toFixed(1) + "%" : "—"}
               </strong>
             </button>
+          );
+          if (!full) return summary;
+          return (
+            <div className="attendanceEntry" key={s.id}>
+              {summary}
+              <div className="attendanceMeta">
+                <small>
+                  {combined && spaceName(s) + " · "}
+                  {date === current ? "Today" : nice(date, true)}
+                </small>
+                {btn("Edit totals", () => edit("Subject", s), <PenLine />, "link")}
+              </div>
+              {attendanceSlots(s, scheduled).map((r) => (
+                <div className="attendanceSlot" key={r.id}>
+                  {r.time && (
+                    <small>
+                      {clock(r.time)}{r.room && " · " + r.room}
+                    </small>
+                  )}
+                  {markButtons(r, date)}
+                </div>
+              ))}
+            </div>
           );
         })
       : empty("No subjects yet.", () => edit("Subject"), "Add subject");
@@ -1191,29 +1223,18 @@ export default function App() {
     return (
       <>
         {selectSubject(detail, D)}
-        {section("Attendance by subject", attendanceList(matches, true))}
         {section(
-          "Mark attendance",
+          "Attendance by subject",
           <>
-            {classes(date)
-              .filter((r) => !detail || r.sub === detail)
-              .map((r) => (
-                <div className="row wrap" key={r.id}>
-                  <div className="grow">
-                    <b>{title(r)}</b>
-                    <small>
-                      {clock(r.time)} · {r.room || subject(r)?.room}
-                    </small>
-                  </div>
-                  {markButtons(r, date)}
-                </div>
-              ))}
-            {!classes(date).some((r) => !detail || r.sub === detail) &&
-              empty(
-                "No classes scheduled for this date.",
-                () => edit("Class", undefined, { date, repeat: "Never" }),
-                "Extra class",
-              )}
+            {attendanceList(matches, true)}
+            {!!matches.length && (
+              <div className="attendanceHint">
+                <small>
+                  Choose Holiday if class didn’t happen. Tap a selected option again to undo.
+                </small>
+                {btn("Extra class", () => edit("Class", undefined, { date, repeat: "Never" }))}
+              </div>
+            )}
           </>,
           datebar(),
         )}
@@ -1224,13 +1245,20 @@ export default function App() {
             .sort(byDate)
             .reverse()
             .map((x) => (
-              <button className="row" key={x.id} onClick={() => B(x.date)}>
+              <button
+                className="row"
+                key={x.id}
+                onClick={() => {
+                  B(x.date);
+                  window.scrollTo(0, 0);
+                }}
+              >
                 <div className="grow">
-                  {subject(x)?.title} · {nice(x.date)} ·{" "}
-                  {clock(data[x.classId]?.time)}
+                  {subject(x)?.title} · {nice(x.date)}
+                  {data[x.classId]?.time && " · " + clock(data[x.classId].time)}
                 </div>
                 <strong style={{ color: markColors[x.state] }}>
-                  {x.state}
+                  {attendanceLabel(x.state)}
                 </strong>
               </button>
             )),
@@ -1239,25 +1267,30 @@ export default function App() {
     );
   }
   function markButtons(r: Item, d: string) {
-    return d > current ? (
-      <small>Upcoming</small>
-    ) : (
-      <div className="line">
-        {Object.keys(markColors).map((s) => (
-          <button
-            type="button"
-            key={s}
-            className="btn"
-            style={
-              logState(r, d) === s
-                ? { color: markColors[s], borderColor: markColors[s] }
-                : {}
-            }
-            onClick={() => mark(r, d, s)}
-          >
-            {s}
-          </button>
-        ))}
+    if (d > current) return <small>Upcoming</small>;
+    const selected = logState(r, d);
+    return (
+      <div
+        className="attendanceChoices"
+        role="group"
+        aria-label={[subject(r)?.title, nice(d), clock(r.time)].filter(Boolean).join(" · ")}
+      >
+        {Object.keys(markColors).map((state) => {
+          const Icon = state === "Present" ? Check : state === "Absent" ? X : CalendarDays;
+          return (
+            <button
+              type="button"
+              key={state}
+              className="btn"
+              aria-pressed={selected === state}
+              style={{ "--status": markColors[state] } as React.CSSProperties}
+              onClick={() => mark(r, d, state)}
+            >
+              <Icon aria-hidden="true" />
+              {attendanceLabel(state)}
+            </button>
+          );
+        })}
       </div>
     );
   }

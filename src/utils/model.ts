@@ -189,3 +189,37 @@ export function merge(local: Data, remote: Item[]) {
     if (!next[r.id] || next[r.id].stamp < r.stamp) next[r.id] = r;
   return next;
 }
+
+export const attendanceLabel = (state: string) =>
+  state === "Present" ? "Attended" : state === "Cancelled" ? "Holiday" : state;
+
+export function attendanceSlots(subject: Item, scheduled: Item[]): Item[] {
+  const sessions = scheduled.filter((c) => c.sub === subject.id);
+  if (sessions.length) return sessions;
+  return [{
+    id: "quick_" + subject.id,
+    kind: "Quick",
+    sub: subject.id,
+    w: subject.w,
+    sample: subject.sample,
+  }];
+}
+
+export const markKey = (id: string, date: string) => "log_" + id + "_" + date;
+
+export function attendanceKey(
+  row: Item,
+  date: string,
+  data: Data,
+  schedule: (date: string) => Item[],
+) {
+  const key = markKey(row.id, date);
+  if (row.kind !== "Class" || (data[key] && !data[key].deleted)) return key;
+  // A mark entered before the timetable was set up belongs to its first session.
+  const quick = markKey("quick_" + row.sub, date);
+  if (
+    data[quick] && !data[quick].deleted &&
+    schedule(date).find((c) => c.sub === row.sub)?.id === row.id
+  ) return quick;
+  return key;
+}
